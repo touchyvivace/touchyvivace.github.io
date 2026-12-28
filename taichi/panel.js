@@ -59,7 +59,7 @@ export class Panel{
     const pages=Math.ceil(m.items.length/n);if(pages>1)for(let i=0;i<pages;i++)this.btn('lp:'+i,36+i*222,942,212,84,`${i*n+1}–${Math.min(m.items.length,(i+1)*n)}`,{on:i===p,size:32});
   }
   settings(m){
-    const S=m.S,rows=[[S.lang,[['lang:en','English'],['lang:th','ไทย']],m.lang],[S.style,[['style:glow',S.glow],['style:solid',S.solid]],m.style],[S.stance,[['stance:low',S.low],['stance:high',S.high]],m.high?'high':'low'],
+    const S=m.S,rows=[[S.lang,[['lang:en','English'],['lang:th','ไทย']],m.lang],[S.style,[['style:sifu',S.sifu],['style:glow',S.glow],['style:solid',S.solid]],m.style],[S.stance,[['stance:low',S.low],['stance:high',S.high]],m.high?'high':'low'],
       [S.hold,[['hold:flow',S.flow],['hold:rest',S.rest],['hold:wait',S.wait]],m.hold],[S.bell,[['bell:on',S.on],['bell:off',S.off]],m.bell?'on':'off']];
     if(m.hasVoice)rows.push([S.voice,[['voice:on',S.on],['voice:off',S.off]],m.voice?'on':'off']);
     rows.forEach(([l,o,cur],i)=>{const y=150+i*124;this.text(l,48,y+45,34,INK,400,'left',340);const w=(960-(o.length-1)*12)/o.length;o.forEach(([id,t],j)=>this.btn(id,404+j*(w+12),y,w,90,t,{on:id.split(':')[1]===cur,size:31}));});

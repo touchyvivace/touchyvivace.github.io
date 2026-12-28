@@ -4,6 +4,7 @@ import {createEngine as th} from './engine-th.js';
 import {Figures,COL} from './figure.js';
 import {courtyard,FloorGuide} from './scene.js';
 import {Panel} from './panel.js';
+import {Sifu,studio} from './sifu.js';
 import {STR} from './strings.js';
 const V3=THREE.Vector3,D2R=Math.PI/180,$=id=>document.getElementById(id);
 const ENG={en:en(THREE),th:th(THREE)};
@@ -11,8 +12,8 @@ const EYE=1.635;                                   // the teacher's eye height i
 const SPEEDS=[.25,.5,.75,1,1.25,1.5];
 
 /* ---------- settings, kept between visits ---------- */
-const cfg={lang:(navigator.language||'').startsWith('th')?'th':'en',style:'glow',view:'around',speed:.75,high:false,hold:'flow',bell:true,voice:true,move:0};
-try{Object.assign(cfg,JSON.parse(localStorage.getItem('yang108.xr')||'{}'));}catch(e){}
+const cfg={lang:(navigator.language||'').startsWith('th')?'th':'en',style:'sifu',view:'around',speed:.75,high:false,hold:'flow',bell:true,voice:true,move:0};
+try{const old=JSON.parse(localStorage.getItem('yang108.xr')||'{}');if(!old.v)delete old.style;Object.assign(cfg,old,{v:2});}catch(e){}   // v2 brought the human teacher: everyone starts with him
 const save=()=>{try{localStorage.setItem('yang108.xr',JSON.stringify(cfg));}catch(e){}};
 let E=ENG[cfg.lang],S=STR[cfg.lang],prog='form',T=1e-4,playing=false,loop=false,holdT=0,waited=0,blend=null,last=null,curKey=-1,curMove=-1,finished=false;
 let tips=new Map();
@@ -43,9 +44,10 @@ const renderer=new THREE.WebGLRenderer({canvas:$('view'),antialias:true,alpha:tr
 renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.xr.enabled=true;renderer.xr.setReferenceSpaceType('local-floor');renderer.xr.setFoveation?.(1);
 const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(60,1,.05,120);
 const root=new THREE.Group();scene.add(root);      // root: practice space. -z is North (12 o'clock), origin is where you stood when you recentred
-root.add(new THREE.HemisphereLight(0xdff4ff,0x4a5a58,1.9));const sun=new THREE.DirectionalLight(0xfff3df,2.1);sun.position.set(-3,6,-1);root.add(sun);const back=new THREE.DirectionalLight(0x9fd4ff,1);back.position.set(3,3,5);root.add(back);
+root.add(new THREE.HemisphereLight(0xdff4ff,0x3c4a4c,1.25));const sun=new THREE.DirectionalLight(0xfff0da,2.5);sun.position.set(-3,6,-1);root.add(sun);const back=new THREE.DirectionalLight(0x9fd4ff,1);back.position.set(3,3,5);root.add(back);
 const env=courtyard();root.add(env);
 const guide=new FloorGuide(root),figs=new Figures(root),panel=new Panel();root.add(panel.mesh);
+const sifu=new Sifu(4);root.add(sifu.group);sifu.load().then(()=>sifu.setEnv(studio(renderer))).catch(e=>{console.warn('teacher model',e);});   // the glowing figure stands in until he has loaded
 const handDots=new THREE.InstancedMesh(new THREE.SphereGeometry(1,10,8),new THREE.MeshStandardMaterial({color:0xbfe6ec,roughness:.6}),60);handDots.frustumCulled=false;handDots.count=0;root.add(handDots);
 const beam=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new V3(),new V3()]),new THREE.LineBasicMaterial({color:0x5dffc4,transparent:true,opacity:.7,depthTest:false}));beam.frustumCulled=false;beam.renderOrder=21;beam.visible=false;root.add(beam);
 const cursor=new THREE.Mesh(new THREE.CircleGeometry(.009,20),new THREE.MeshBasicMaterial({color:0xffffff,depthTest:false,transparent:true}));cursor.renderOrder=22;cursor.visible=false;root.add(cursor);
@@ -69,16 +71,18 @@ function place(o,s,dt){
   else{const dx=tx-base.x,dz=tz-base.z,d=Math.hypot(dx,dz),dead=inside?.05:walk?.9:.25;if(d>dead){const st=Math.min(d-dead,dt*(inside?.7:.35)*Math.min(1,(d-dead)*5));base.x+=dx/d*st;base.z+=dz/d*st;}}
   ahead=E.norm360(ahead+E.angDiff(ahead,s.yaw)*(1-Math.exp(-dt*1.2)));
 }
-const tf=(x,z)=>({X:p=>new V3(base.x+x+k*p.x,k*p.y,base.z+z+k*p.z),D:v=>v.clone()});
-function mirrorTf(d){const n=E.dirv(ahead),cx=me.head.x,cz=me.head.z,X0=tf(0,0).X;return{X:p=>{const q=X0(p),t=(q.x-cx)*n[0]+(q.z-cz)*n[1]-d/2;q.x-=2*t*n[0];q.z-=2*t*n[1];return q;},D:v=>{const t=v.x*n[0]+v.z*n[1];return new V3(v.x-2*t*n[0],v.y,v.z-2*t*n[1]);}};}
+const tf=(x,z)=>({X:p=>new V3(base.x+x+k*p.x,k*p.y,base.z+z+k*p.z),D:v=>v.clone(),M:new THREE.Matrix4().makeScale(k,k,k).setPosition(base.x+x,0,base.z+z)});
+function mirrorTf(d){const n=E.dirv(ahead),cx=me.head.x,cz=me.head.z,T0=tf(0,0),X0=T0.X,h=2*(cx*n[0]+cz*n[1]+d/2);return{M:new THREE.Matrix4().set(1-2*n[0]*n[0],0,-2*n[0]*n[1],h*n[0],0,1,0,0,-2*n[0]*n[1],0,1-2*n[1]*n[1],h*n[1],0,0,0,1).multiply(T0.M),X:p=>{const q=X0(p),t=(q.x-cx)*n[0]+(q.z-cz)*n[1]-d/2;q.x-=2*t*n[0];q.z-=2*t*n[1];return q;},D:v=>{const t=v.x*n[0]+v.z*n[1];return new V3(v.x-2*t*n[0],v.y,v.z-2*t*n[1]);}};}
 function tip(i){let v=tips.get(i);if(!v){const o=E.solve(E.sampleFlow(i*.05)),h=f=>{const a=o.arms[f];return a.wr.clone().addScaledVector(new V3().subVectors(a.wr,a.el).normalize(),.1);};v={L:h('L'),R:h('R')};if(tips.size>600)tips.clear();tips.set(i,v);}return v;}
-function trail(X,dir,q){const n=dir>0?28:30,i0=Math.floor(T/.05);for(const f of ['L','R']){let p=null;for(let j=0;j<n;j++){const i=i0+dir*j;if(i<0||i*.05>E.FORM.total)break;const c=X(tip(i)[f]);if(p&&p.distanceToSquared(c)>1e-7){const a=Math.pow(1-j/n,1.5)*q;figs.glow.seg(p,c,COL[f],a*.55,.006*k,.032*k);}p=c;}}}
-function drawAll(o,s){
+function trail(X,dir,q,from=0){const n=dir>0?28:30,i0=Math.floor(T/.05);for(const f of ['L','R']){let p=null;for(let j=0;j<n;j++){const i=i0+dir*j;if(i<0||i*.05>E.FORM.total)break;const c=X(tip(i)[f]);if(p&&j>from&&p.distanceToSquared(c)>1e-7){const a=Math.pow(1-j/n,1.5)*q;figs.glow.seg(p,c,COL[f],a*.55,.006*k,.032*k);}p=c;}}}
+function drawAll(o,s,dt){
+  const human=cfg.style==='sifu'&&sifu.ready,glow=!human&&cfg.style!=='solid';if(human)sifu.pose(o,dt);
   figs.begin();
   const v=cfg.view,list=v==='around'?[[0,-2.3],[2.3,0],[0,2.3],[-2.3,0]].map(a=>tf(...a)):v==='mirror'?[mirrorTf(2.3)]:v==='inside'?(()=>{const n=E.dirv(ahead);return[tf(n[0]*2.4,n[1]*2.4)];})():[tf(0,0)];
+  sifu.show(human?list.map(t=>t.M):[]);
   for(const t of list){
-    if(cfg.style==='glow')figs.glowBody(o,t.X,t.D,k);else figs.solidBody(o,t.X,t.D,k);
-    trail(t.X,-1,cfg.style==='glow'?1:.8);
+    if(human);else if(glow)figs.glowBody(o,t.X,t.D,k);else figs.solidBody(o,t.X,t.D,k);
+    trail(t.X,-1,human?.45:glow?1:.8,human?4:0);
     for(const f of ['L','R'])if(o.feet[f].k>.6){const p=t.X(o.feet[f].A.clone().addScaledVector(o.feet[f].fw,.05)),w=f==='L'?s.wL:1-s.wL;guide.addDisc(p.x,p.z,(.05+.15*w)*k,COL[f]);}
   }
   const X=tf(0,0).X;
@@ -206,7 +210,7 @@ function flatCamera(t){
   root.position.set(0,0,0);root.rotation.y=0;k=1;me.eye=EYE;me.wrist.L=me.wrist.R=null;handDots.count=0;needCentre=true;
   if(previewing){me.head.set(0,EYE,0);me.yaw=look.yaw;camera.position.copy(me.head);camera.rotation.set(look.pitch*D2R,-look.yaw*D2R,0,'YXZ');}
   else{ // landing page: slow orbit of one teacher
-    const a=(200+Math.sin(t*.1)*35)*D2R,wide=innerWidth>=innerHeight,d=wide?4:4.9;me.head.set(0,EYE,0);me.yaw=0;const c=new V3(Math.sin(a)*d,1.45,-Math.cos(a)*d);camera.position.copy(c);const sx=wide?-.95:0;const r=new V3(-Math.cos(a),0,-Math.sin(a));camera.lookAt(r.x*sx,wide?.95:.35,r.z*sx);}
+    const a=(22+Math.sin(t*.1)*35)*D2R,wide=innerWidth>=innerHeight,d=wide?4:4.9;me.head.set(0,EYE,0);me.yaw=0;const c=new V3(Math.sin(a)*d,1.45,-Math.cos(a)*d);camera.position.copy(c);const sx=wide?-.95:0;const r=new V3(-Math.cos(a),0,-Math.sin(a));camera.lookAt(r.x*sx,wide?.95:.35,r.z*sx);}
   camera.updateMatrixWorld(true);
 }
 /* ---------- frame ---------- */
@@ -221,7 +225,7 @@ function tick(time,frame){
   last=s;const o=E.solve(s);
   if(landing)base.set(-k*o.pelvis.x,0,-k*o.pelvis.z);else place(o,s,dt);
   if(xr)score(o,s,dt);else match=null;
-  drawAll(o,s);cfg.view=viewWas;
+  drawAll(o,s,dt);cfg.view=viewWas;
   panel.mesh.visible=!landing;
   if(!landing){movePanel(dt);hover();if(frameNo%3===0)panel.draw(model(s));}else cursor.visible=beam.visible=false;
   env.visible=!isAR;renderer.render(scene,camera);
