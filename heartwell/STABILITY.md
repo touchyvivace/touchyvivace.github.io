@@ -45,3 +45,11 @@ Simulated: emulated Quest 3 in desktop Chrome with a software graphics driver, 6
 
 ## Not tested
 Nothing here ran on a real Meta Quest 3. Frame rate, heat, real graphics memory and the 60-minute wear test still need the headset. The health report is there to record exactly that.
+
+## Version 11 (30 December 2026)
+
+- Fifteen towers and fixed building sites. Simulated headset soak: 60 minutes, 0 errors, memory level at about 133 MB (version 10: 106 MB, the rest is the new tower models and sounds). The final build ran a further 20 minutes with 0 guarded faults.
+- All 17 fault-injection checks pass.
+- Fixed: the last boss could be pulled back for ever a few steps short of the Heartwell, calling sorcerers without end.
+- Fixed: a healer held by summoned guards could stall a wave for ever. Held foes now push past after 15 seconds.
+- Battles saved by version 10 load: towers move to the nearest free sites, and any left over are paid back in gold.
