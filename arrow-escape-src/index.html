@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Arrow Escape</title>
+<meta name="description" content="Arrow Escape: 1,500 arrow puzzles on colourful road signs. Send every arrow off the board in the right order. Free, no ads, works offline.">
+<meta name="theme-color" content="#62c6ea">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Arrow Escape">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta property="og:title" content="Arrow Escape">
+<meta property="og:description" content="1,500 arrow puzzles on colourful road signs. Works offline.">
+<meta property="og:image" content="https://touchyvivace.github.io/arrow-escape/icons/icon-512.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<script>try{var t=localStorage.getItem('arrow-escape.theme');document.documentElement.dataset.theme=t==='light'||t==='dark'?t:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}catch(e){document.documentElement.dataset.theme='light'}</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" type="image/png" sizes="48x48" href="/icons/favicon-48.png">
+<link rel="icon" type="image/svg+xml" href="/icons/icon.svg">
+<link rel="preload" href="/src/overpass.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* Overpass, by Delve Withrington and others, SIL Open Font License 1.1 */
+@font-face{font-family:Overpass;src:url(/src/overpass.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{color-scheme:light;--ink:#14202b;--sky:#62c6ea;--low:#d5f3ec;--far:#8fd3b6;--mid:#3fa274;--near:#21784f;--road:#40424d;--sun:#fff3b8;--card:#fff;--soft:#e6edf0;--yellow:#ffc61a;--black:#17161a;--red:#d9202b}
+:root[data-theme=dark]{color-scheme:dark;--ink:#fff;--sky:#1d1440;--low:#6d3a78;--far:#352a5c;--mid:#1f2b4d;--near:#14203a;--road:#0d0f1c;--sun:#f6eecb;--card:#241b45;--soft:#37295f}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;-webkit-touch-callout:none;-webkit-text-size-adjust:100%}body{position:fixed;inset:0}
+body{background:var(--sky);color:var(--ink);font:600 17px/1.4 Overpass,"Highway Gothic","Trebuchet MS",sans-serif;user-select:none;-webkit-user-select:none}
+h1,h2,p{margin:0}h1,h2{font-weight:900;line-height:1.05;letter-spacing:-.01em}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+:focus-visible{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 7px var(--black)}
+[hidden]{display:none!important}
+.sign{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:8px 20px;border-radius:12px;font-weight:900;font-size:19px;line-height:1.1;
+ background:var(--c,#fff);color:var(--k,var(--black));box-shadow:inset 0 0 0 3px var(--c,#fff),inset 0 0 0 6px var(--k,var(--black)),0 4px 0 rgba(10,8,20,.3);transition:transform .08s}
+.sign:active{transform:translateY(3px)}.sign small{display:block;font-weight:700;font-size:14px}
+.sq{display:grid;place-items:center;width:48px;height:48px;border-radius:12px;background:var(--card);color:var(--ink);box-shadow:0 3px 0 rgba(10,8,20,.28)}
+.sq:active{transform:translateY(2px)}
+.y{--c:var(--yellow)}.b{--c:#0b5fd0;--k:#fff}
+.screen{position:fixed;inset:0;display:flex;flex-direction:column;padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+#scene{position:fixed;inset:0;width:100%;height:100%}
+.stars{opacity:0}:root[data-theme=dark] .stars{opacity:1}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;outline:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg id="scene" viewBox="0 0 800 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<defs><linearGradient id="sk" x2="0" y2="1"><stop stop-color="var(--sky)"/><stop offset=".8" stop-color="var(--low)"/></linearGradient></defs>
+<path fill="url(#sk)" d="M0 0h800v900H0z"/>
+<g class="stars" fill="#fff"><circle cx="90" cy="120" r="2"/><circle cx="210" cy="60" r="1.6"/><circle cx="330" cy="170" r="2"/><circle cx="470" cy="70" r="1.6"/><circle cx="560" cy="210" r="2.2"/><circle cx="700" cy="60" r="1.6"/><circle cx="150" cy="300" r="1.6"/><circle cx="420" cy="330" r="1.6"/><circle cx="740" cy="360" r="2"/></g>
+<circle cx="590" cy="560" r="62" fill="var(--sun)"/>
+<path fill="var(--far)" d="M0 660C90 590 190 575 290 625S480 690 570 620 730 560 800 610V900H0z"/>
+<path fill="var(--mid)" d="M0 735c120-70 250-60 350-15s270 30 450-50v230H0z"/>
+<path fill="var(--near)" d="M0 800c160-45 330-40 800-10v110H0z"/>
+<path fill="var(--road)" d="M300 900c10-50 80-72 130-90 30-11 20-24-20-34h22c60 12 76 28 50 46-34 22-60 38-52 78z"/>
+<path fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="20 15" d="M366 900c6-44 62-62 96-80"/>
+<g fill="var(--near)"><path d="M70 800c-34-6-32-56 0-90 32 34 34 84 0 90zM128 806c-24-4-22-40 0-64 22 24 24 60 0 64zM722 806c-34-6-32-60 0-96 32 36 34 90 0 96z"/><path d="M67 780h6v36h-6zM125 790h6v26h-6zM719 786h6v34h-6z"/></g>
+</svg>
+
+<style>
+#home{gap:12px;align-items:center}#home>*{z-index:1}
+#home header{align-self:stretch;display:flex;justify-content:flex-end;align-items:center;gap:10px}
+#home header span{flex:1}#getapp{min-height:48px;font-size:16px;padding:6px 16px}#home h1{font-size:clamp(40px,12vw,64px);text-align:center}
+#spot{flex:1;align-self:stretch;min-height:150px}
+#menu{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;width:100%;max-width:520px}
+#go{grid-column:1/-1;min-height:70px;font-size:24px}#menu .sign{padding-inline:8px;flex-direction:column;gap:2px;text-align:center}
+#tally{display:flex;gap:18px;justify-content:center;color:#fff;font-weight:700;background:rgba(13,15,28,.72);border-radius:99px;padding:5px 18px;font-size:15px}
+@media(min-width:900px),(min-width:600px) and (max-height:480px){#home{display:grid;grid-template:auto 1fr auto auto 1fr/1fr minmax(380px,44%);column-gap:40px;padding-inline:5vw}#home header{grid-area:1/2}#home h1{grid-area:3/2;font-size:72px;align-self:end}#spot{grid-area:1/1/6/2;height:100%}#menu{grid-area:4/2;justify-self:center}#tally{grid-area:5/2;align-self:start;justify-self:center}}
+@media(max-height:480px) and (min-width:600px){#home{grid-template-columns:1fr 1fr;row-gap:8px;column-gap:20px}#home h1{font-size:38px}#go{min-height:54px}}
+</style>
+<canvas id="cv" tabindex="-1" aria-label="Puzzle board"></canvas>
+<main id="home" class="screen" style="pointer-events:none">
+<header><button class="sign b" id="getapp" data-do="install" hidden><svg class="i"><use href="#down"/></svg>Install app</button><span></span><button class="sq" data-do="awards" aria-label="Awards and statistics"><svg class="i"><use href="#cup"/></svg></button><button class="sq" data-do="settings" aria-label="Settings"><svg class="i"><use href="#gear"/></svg></button></header>
+<h1>Arrow Escape</h1>
+<div id="spot"></div>
+<nav id="menu">
+<button class="sign y" id="go" data-do="continue"><span id="golabel">Play</span></button>
+<button class="sign" data-do="daily"><span>Daily</span><small id="dailynote">&nbsp;</small></button>
+<button class="sign b" data-do="map"><span>Levels</span><small id="mapnote">1,500</small></button>
+<button class="sign" data-do="freeplay"><span>Free play</span><small>Endless</small></button>
+</nav>
+<p id="tally"><span><b id="tstars">0</b> stars</span><span><b id="tclear">0</b> cleared</span><span><b id="tstreak">0</b> day streak</span></p>
+</main>
+
+<style>
+#play{pointer-events:none;touch-action:none;gap:8px;align-items:center}#play button,#home button{pointer-events:auto}
+#bar,#foot{display:flex;align-items:center;gap:10px;width:100%;max-width:640px}
+#bar div{flex:1}#lname{font-weight:900;font-size:22px;line-height:1.1}#lname,#lsub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#lsub{font-size:14px;line-height:1.25}
+#hearts{display:flex;gap:3px}#hearts svg{width:27px;height:27px;fill:var(--red);stroke:#fff;stroke-width:2;transition:transform .25s,fill .25s}#hearts .off{fill:rgba(20,20,30,.28);transform:scale(.8)}
+#meter{width:100%;max-width:640px;height:8px;border-radius:9px;background:rgba(13,15,28,.25);overflow:hidden}#meter i{display:block;height:100%;background:#fff;border-radius:9px;transform:scaleX(0);transform-origin:left;transition:transform .25s}
+#coach{display:flex;align-items:center;gap:12px;max-width:640px;background:var(--black);color:#fff;border-radius:12px;padding:10px 14px;font-size:16px;line-height:1.3}
+#coach svg{width:34px;height:34px;flex:none}
+#stage{flex:1;align-self:stretch;min-height:0}
+#foot{justify-content:center}#foot .sign{--c:#fff;min-width:108px;min-height:54px;font-size:17px;padding-inline:12px;gap:7px;white-space:nowrap}#foot #bhint{--c:var(--yellow)}
+#toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--black);color:#fff;padding:10px 18px;border-radius:12px;font-size:16px;max-width:calc(100% - 32px);text-align:center;opacity:0;transition:opacity .2s;pointer-events:none;width:max-content;z-index:5}#toast.on{opacity:1}#home:not([hidden])~#toast{bottom:max(14px,env(safe-area-inset-bottom))}
+#update{position:fixed;z-index:8;left:50%;transform:translateX(-50%);bottom:max(14px,env(safe-area-inset-bottom));width:calc(100% - 32px);max-width:440px;background:var(--black);color:#fff;border-radius:14px;padding:5px 4px 5px 16px;display:flex;align-items:center;box-shadow:0 6px 20px rgba(10,8,20,.4);font-size:16px}
+#update:not([hidden]){display:flex}#update p{flex:1}#update div{display:flex}#update button{min-height:44px;padding:0 10px;white-space:nowrap;font-weight:900;color:var(--yellow)}#update #ulater{color:#fff;font-weight:700}
+@media(max-height:480px) and (min-width:600px){#play{display:grid;grid-template:auto auto 1fr auto/minmax(0,320px) minmax(0,1fr);column-gap:16px}#stage{grid-area:1/2/5/3;height:100%}#foot{grid-area:4/1;gap:6px}#foot .sign{min-width:0;flex:1;font-size:15px;padding-inline:8px}#foot .i{display:none}#coach{align-self:start;font-size:15px}}
+@media(max-width:379px){#foot .i{display:none}}
+</style>
+<section id="play" class="screen" hidden>
+<div id="bar"><button class="sq" data-do="home" aria-label="Back to menu"><svg class="i"><use href="#back"/></svg></button><div><h2 id="lname">Level 1</h2><p id="lsub"></p></div><span id="hearts" role="img" aria-label="3 hearts left"></span></div>
+<div id="meter" aria-hidden="true"><i></i></div>
+<p id="coach" hidden></p>
+<div id="stage"></div>
+<div id="foot"><button class="sign" data-do="restart"><svg class="i"><use href="#redo"/></svg>Restart</button><button class="sign" id="bhint" data-do="hint"><svg class="i"><use href="#bulb"/></svg><span>Hint <b id="nhint">5</b></span></button><button class="sign" data-do="zoom"><svg class="i"><use href="#lens"/></svg><span id="zlabel">Zoom</span></button></div>
+</section>
+
+<style>
+#map{background:var(--sky);padding-bottom:0;gap:12px;overflow:hidden}
+#map header{display:flex;align-items:center;gap:12px;width:100%;max-width:1000px;margin:0 auto}#map header h2{font-size:28px;flex:1}
+#routes{overflow-y:auto;flex:1;margin-inline:-16px;padding:2px 16px calc(28px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
+.route{max-width:1000px;margin:0 auto 16px;border-radius:16px;background:var(--c);color:var(--k);box-shadow:inset 0 0 0 4px var(--c),inset 0 0 0 7px var(--r);padding:20px 18px}
+.route>button{display:flex;width:100%;align-items:center;gap:12px;text-align:left;min-height:44px}.route h3{margin:0;font-weight:900;font-size:22px;line-height:1.1}.route p{font-size:15px}.route>button span{flex:1}
+.route b{font-size:17px;white-space:nowrap}
+.plates{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:8px;margin-top:14px}
+.plates button{min-height:54px;border-radius:9px;border:2.5px solid var(--k);font-weight:900;font-size:16px;line-height:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+.plates .done{background:var(--k);color:var(--c)}.plates .now{box-shadow:0 0 0 4px #fff,0 0 0 7px var(--black)}.plates :disabled{opacity:.42;cursor:default;border-style:dashed}
+.pip{display:flex;gap:3px;height:7px}.pip i{width:7px;height:7px;border-radius:50%;border:1.5px solid currentColor}.pip:empty{display:none}.pip .on{background:currentColor}
+</style>
+<section id="map" class="screen" hidden>
+<header><button class="sq" data-do="home" aria-label="Back to menu"><svg class="i"><use href="#back"/></svg></button><h2>Levels</h2><button class="sq" data-do="settings" aria-label="Settings"><svg class="i"><use href="#gear"/></svg></button></header>
+<div id="routes"></div>
+</section>
+
+<style>
+#veil{position:fixed;inset:0;background:rgba(10,8,24,.55);display:grid;place-items:center;padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));z-index:9;touch-action:pan-y}
+#card{width:100%;max-width:400px;background:var(--card);border-radius:20px;padding:24px 20px 20px;display:grid;gap:14px;text-align:center;animation:pop .25s}
+@keyframes pop{from{transform:scale(.9);opacity:0}}
+#card h2{font-size:32px}#card .row{display:flex;align-items:center;gap:12px;text-align:left;min-height:48px;justify-content:space-between}#card .row span{flex:1}#card .row small{display:block;font-size:14px;line-height:1.3;opacity:.8}
+#card{max-height:calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;outline:0}
+.seg{display:flex;gap:4px;background:var(--soft);border-radius:12px;padding:4px}.seg button{flex:1;min-height:44px;border-radius:9px;font-size:16px}.seg [aria-checked=true]{background:var(--yellow);color:var(--black);font-weight:900}
+.awards{display:grid;gap:12px;text-align:left}.awards div{display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:12px;align-items:center}.awards svg{grid-row:1/3;width:40px;height:40px;fill:var(--soft)}.awards .got svg{fill:var(--yellow);stroke:var(--black);stroke-width:1.4}.awards b{line-height:1.2}.awards small{font-size:14px;line-height:1.3}
+.nums{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px 6px;font-size:14px}.nums b{display:block;font-size:22px;font-weight:900;line-height:1.1}
+#card .two>:last-child:nth-child(odd){grid-column:1/-1}.steps{text-align:left;margin:0;padding-left:24px;display:grid;gap:10px}#card h3{margin:6px 0 0;font-size:20px;font-weight:900;text-align:left}
+#card .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.win{display:flex;justify-content:center;gap:6px}.win svg{width:76px;height:76px;fill:var(--soft);stroke:none}.win .on{fill:var(--yellow);stroke:var(--black);stroke-width:1.4;animation:star .4s backwards}
+@keyframes star{from{transform:scale(0) rotate(-60deg)}}
+.facts{display:flex;justify-content:center;gap:24px;font-size:15px}.facts b{display:block;font-size:24px;font-weight:900;line-height:1.1}
+.sw{width:60px;height:34px;border-radius:99px;background:var(--soft);box-shadow:inset 0 0 0 2px var(--ink);position:relative;flex:none}.sw::after{content:"";position:absolute;left:5px;top:5px;width:24px;height:24px;border-radius:50%;background:var(--ink);transition:left .15s}
+.sw[aria-checked=true]{background:var(--yellow);box-shadow:inset 0 0 0 2px var(--black)}.sw[aria-checked=true]::after{left:31px;background:var(--black)}
+.txt{min-height:44px;text-decoration:underline;text-underline-offset:4px;font-size:16px}
+</style>
+<div id="veil" hidden><div id="card" role="dialog" aria-modal="true" aria-labelledby="ct" tabindex="-1"></div></div>
+<input type="file" id="pickfile" accept=".json,application/json" hidden aria-label="Backup file">
+<div id="toast" role="status"></div>
+<div id="update" role="status" hidden><p>Update ready</p><div><button data-do="updatenow">Update now</button><button data-do="updatelater" id="ulater">Later</button></div></div>
+<p id="say" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></p>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="back" viewBox="0 0 24 24"><path d="M20 12H5M11 5l-7 7 7 7"/></symbol>
+<symbol id="redo" viewBox="0 0 24 24"><path d="M5 12a7.5 7.5 0 1 0 2.4-5.5M4 3.5V8h4.5"/></symbol>
+<symbol id="bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21.5h4M8.5 15A6.7 6.7 0 1 1 15.5 15z"/></symbol>
+<symbol id="lens" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21M10.5 8v5M8 10.5h5"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></symbol>
+<symbol id="cup" viewBox="0 0 24 24"><path d="M7 4h10v6a5 5 0 0 1-10 0zM7 6H4c0 3 1 5 3.5 5M17 6h3c0 3-1 5-3.5 5M12 15v4M8.5 20h7"/></symbol>
+<symbol id="gear" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></symbol>
+<symbol id="heart" viewBox="0 0 24 24"><path d="M12 20.5C5 15.6 2.6 12.3 2.6 8.8 2.6 5.9 4.7 4 7.2 4 9.3 4 11 5 12 6.9 13 5 14.7 4 16.8 4c2.5 0 4.6 1.9 4.6 4.8 0 3.5-2.4 6.8-9.4 11.7z"/></symbol>
+<symbol id="star" viewBox="0 0 24 24"><path stroke-linejoin="round" d="m12 2.5 2.9 6.1 6.7.9-4.9 4.6 1.2 6.7L12 17.6l-5.9 3.2 1.2-6.7L2.4 9.5l6.7-.9z"/></symbol>
+</svg>
+<script type="module" src="/src/app.ts"></script>
+</body>
+</html>

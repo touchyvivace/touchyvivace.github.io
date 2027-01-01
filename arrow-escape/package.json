@@ -1,1 +1,0 @@
-{ "private": true, "type": "module", "scripts": { "check": "node tools/validate.mjs && node tools/colours.mjs", "search": "node tools/search.mjs 1200" } }
