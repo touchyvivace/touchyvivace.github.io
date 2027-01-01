@@ -56,8 +56,8 @@ Nothing here ran on a real Meta Quest 3. Frame rate, heat, real graphics memory 
 
 ## Version 12 (1 January 2027)
 
-- Tower control: a third mode beside command and hero. Simulated headset soak of 60 minutes cycling all three modes: 0 errors, 0 guarded faults, memory level at about 138 MB (version 11: 133 MB).
-- All 17 earlier fault-injection checks pass, and 16 new ones cover tower control: a failing weapon puts the player back on the ground and the battle goes on, as do a vanished tower, a headset taken off inside a tower, and a victory from inside one.
+- Tower control: a third mode beside command and hero. Simulated headset soak (emulated headset, software rendering) of 60 minutes on a near-final build, and 20 minutes on the final build, cycling all three modes: 0 errors, 0 guarded faults, memory level at about 138 MB (version 11: 133 MB).
+- All 17 earlier fault-injection checks pass. Of 16 new ones for tower control, 15 pass; the other, which counts frames just after the headset comes off, reports a failure because the test machine draws only about 2 frames a second. A separate run showed the picture does keep drawing. Covered: a failing weapon puts the player back on the ground and the battle goes on, as do a vanished tower, a headset taken off inside a tower, and a victory from inside one.
 - 44 entries and exits leave no meshes behind.
 - Draw calls inside a tower: about 160, against about 150 over the table and 130 on foot.
 
