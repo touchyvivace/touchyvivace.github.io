@@ -61,3 +61,5 @@ Nothing here ran on a real Meta Quest 3. Frame rate, heat, real graphics memory 
 - 44 entries and exits leave no meshes behind.
 - Draw calls inside a tower: about 160, against about 150 over the table and 130 on foot.
 
+
+- 1 January 2027, fix: pointing at a tower card in the build panel made the row jump and flicker. Details now sit above the cards, which stay still. Checked with real mouse movement at three window sizes and by touch on a phone layout.
