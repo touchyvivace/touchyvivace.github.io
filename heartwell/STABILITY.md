@@ -53,3 +53,11 @@ Nothing here ran on a real Meta Quest 3. Frame rate, heat, real graphics memory 
 - Fixed: the last boss could be pulled back for ever a few steps short of the Heartwell, calling sorcerers without end.
 - Fixed: a healer held by summoned guards could stall a wave for ever. Held foes now push past after 15 seconds.
 - Battles saved by version 10 load: towers move to the nearest free sites, and any left over are paid back in gold.
+
+## Version 12 (1 January 2027)
+
+- Tower control: a third mode beside command and hero. Simulated headset soak of 60 minutes cycling all three modes: 0 errors, 0 guarded faults, memory level at about 138 MB (version 11: 133 MB).
+- All 17 earlier fault-injection checks pass, and 16 new ones cover tower control: a failing weapon puts the player back on the ground and the battle goes on, as do a vanished tower, a headset taken off inside a tower, and a victory from inside one.
+- 44 entries and exits leave no meshes behind.
+- Draw calls inside a tower: about 160, against about 150 over the table and 130 on foot.
+
