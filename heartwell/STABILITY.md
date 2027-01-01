@@ -63,3 +63,10 @@ Nothing here ran on a real Meta Quest 3. Frame rate, heat, real graphics memory 
 
 
 - 1 January 2027, fix: pointing at a tower card in the build panel made the row jump and flicker. Details now sit above the cards, which stay still. Checked with real mouse movement at three window sizes and by touch on a phone layout.
+
+## Version 13 (1 January 2027)
+
+- PixiJS 8.24 draws a flat-screen layer on desktop and phone: field chart, damage numbers, coins, threat arrows, hit marks, embers. It shares the 3D picture's WebGL context and frame, so there is no second canvas or loop. All moving pieces come from two fixed pools (440 particles) on one 512 by 256 texture. Add `?pixi=0` to the address to compare without it.
+- Measured on software rendering, before and after: script time per frame 1.5 ms and 1.8 to 2.1 ms, memory 12.6 and 14.7 MB, draw calls about the same. This is a visual gain at a small cost, not a speed gain. 30 simulated minutes: 0 faults, memory level.
+- Not used in headsets. A trial that painted the headset boards with PixiJS cut script time per repaint from 7.8 to 1.8 ms, but the first repaint took 64 ms against 16 ms and total time on software rendering was over three times higher, so the boards stay as they were. Quest Browser does not download PixiJS.
+- If PixiJS fails to load or draw, or the graphics are reset, the layer leaves, the battle goes on and the 3D numbers return. All of these were tested.
